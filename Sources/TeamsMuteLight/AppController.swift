@@ -71,6 +71,8 @@ final class AppController: ObservableObject {
     private var matrixAvailability = MatrixDisplayAvailability()
     private var matrixAutomaticallyBlanked = false
     private var menuBarPulseTimer: Timer?
+    private let notchGlow = NotchGlow()
+    private var shuttingDown = false
     private let isolatedMeasurement: Bool
     private var animationTicks = 0
     private var renderedFrames = 0
@@ -163,6 +165,7 @@ final class AppController: ObservableObject {
     }
 
     private func updateMenuBarPulse() {
+        updateNotchGlow()
         guard micState == .unmuted && !paused else {
             menuBarPulseTimer?.invalidate()
             menuBarPulseTimer = nil
@@ -173,9 +176,19 @@ final class AppController: ObservableObject {
         let start = ProcessInfo.processInfo.systemUptime
         let timer = Timer(timeInterval: 0.12, repeats: true) { [weak self] _ in
             self?.menuBarPulseTime = ProcessInfo.processInfo.systemUptime - start
+            self?.updateNotchGlow()
         }
         RunLoop.main.add(timer, forMode: .common)
         menuBarPulseTimer = timer
+    }
+
+    private func updateNotchGlow() {
+        guard !isolatedMeasurement, !shuttingDown else { return }
+        let unavailable = matrixAvailability.locked || matrixAvailability.sessionInactive ||
+            matrixAvailability.displayAsleep || matrixAvailability.systemAsleep
+        notchGlow.update(state: micState, visible: NotchGeometry.visible(state: micState,
+            enabled: settings.notchGlowEnabled, paused: paused, unavailable: unavailable),
+            time: menuBarPulseTime, size: settings.notchGlowSize)
     }
 
     init(measurementSettings: AppSettings? = nil, matrix: MatrixLight = MatrixLight()) {
@@ -243,6 +256,16 @@ final class AppController: ObservableObject {
         trustTimer = t
     }
 
+    #if SETTINGS_SCREENSHOTS
+    func showSettingsScreenshotSample(_ manifest: FirmwareManifest) {
+        precondition(isolatedMeasurement)
+        micState = .notInMeeting
+        axTrusted = true
+        matrix.showSettingsScreenshotSample(manifest)
+        firmware.showSettingsScreenshotSample(matrix)
+    }
+    #endif
+
     // MARK: Menu bar
 
     /// Status-light icons (deliberately not a mic, to avoid confusion with macOS's own mic indicator).
@@ -295,7 +318,9 @@ final class AppController: ObservableObject {
     /// The single most important thing the user should fix, if any.
     var problem: Problem? {
         if settings.detection != .teamsAPI && !axTrusted && api.status != .paired { return .needsAccessibility }
-        if activeOutputs.isEmpty { return .noLightsEnabled }
+        if activeOutputs.isEmpty && !(settings.notchGlowEnabled && NotchGlow.hasNotchedDisplay) {
+            return .noLightsEnabled
+        }
         if settings.kuando.enabled && kuando.connectedDevice == nil { return .lightDisconnected("Busylight") }
         if settings.blinkStick.enabled && blinkStick.connectedDevice == nil { return .lightDisconnected("BlinkStick") }
         if settings.matrix.light.enabled && matrix.connectedDevice == nil { return .lightDisconnected("Waveshare Matrix") }
@@ -425,6 +450,7 @@ final class AppController: ObservableObject {
     private var orientationPreviewWork: DispatchWorkItem?
 
     func pushLights() {
+        updateNotchGlow()
         let now = Date()
         if let until = orientationPreviewUntil, ProcessInfo.processInfo.systemUptime >= until {
             orientationPreviewUntil = nil
@@ -631,6 +657,11 @@ final class AppController: ObservableObject {
     // MARK: System
 
     private func observeSystem() {
+        tokens.append(NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil, queue: .main) { [weak self] _ in
+                self?.notchGlow.hide()
+                self?.updateNotchGlow()
+            })
         let ws = NSWorkspace.shared.notificationCenter
         if let session = CGSessionCopyCurrentDictionary() as? [String: Any] {
             matrixAvailability.locked = session["CGSSessionScreenIsLocked"] as? Bool ?? false
@@ -686,6 +717,8 @@ final class AppController: ObservableObject {
             Log.info("Shutdown blocked until firmware work reaches a safe state")
             return
         }
+        shuttingDown = true
+        notchGlow.hide()
         orientationPreviewWork?.cancel()
         orientationPreviewWork = nil
         orientationPreviewUntil = nil

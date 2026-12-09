@@ -2,7 +2,7 @@
 
 [Back to README](README.md#hardware-and-outputs)
 
-For **Teams Mute Light v4.0.0** and **MicMatrix wire protocol v4**. App and protocol versions are independent. The app also supports v3 firmware through streamed frames. The packaged Apple Silicon app includes its own MicMatrix image and flashing helper.
+For **Teams Mute Light v4.1.0** and **MicMatrix wire protocol v4**. App and protocol versions are independent. The app also supports v3 firmware through streamed frames. The packaged Apple Silicon app includes its own MicMatrix image and flashing helper. The v4.1.0 notch glow does not require a firmware update.
 
 ## Hardware and safety
 
@@ -162,7 +162,7 @@ Restore a verified original with:
 
 Enable **Settings > Lights > Waveshare ESP32-S3 Matrix (USB)** and select its USB serial. A selected serial never falls back to another board. The driver verifies the exact firmware handshake and accelerometer health before showing artwork.
 
-Fresh v4.0.0 settings (unchanged from v2.0.1):
+Fresh-install matrix settings (unchanged from v2.0.1):
 
 | Status | Icon | Full color | Relative level | Effect |
 |---|---|---|---|---|

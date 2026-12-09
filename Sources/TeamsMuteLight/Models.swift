@@ -232,6 +232,8 @@ struct AppSettings: Codable, Equatable {
 
     var effects = StateEffects()
     var callStartRainbow = true
+    var notchGlowEnabled = true
+    var notchGlowSize: Double = 1
     var rainbowDuration: Double = 1.5
 
     init() {}
@@ -252,6 +254,8 @@ struct AppSettings: Codable, Equatable {
         webhook = (try? c.decodeIfPresent(WebhookConfig.self, forKey: .webhook)) ?? d.webhook
         effects = (try? c.decodeIfPresent(StateEffects.self, forKey: .effects)) ?? d.effects
         callStartRainbow = (try? c.decodeIfPresent(Bool.self, forKey: .callStartRainbow)) ?? d.callStartRainbow
+        notchGlowEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .notchGlowEnabled)) ?? d.notchGlowEnabled
+        notchGlowSize = (try? c.decodeIfPresent(Double.self, forKey: .notchGlowSize)) ?? d.notchGlowSize
         rainbowDuration = (try? c.decodeIfPresent(Double.self, forKey: .rainbowDuration)) ?? d.rainbowDuration
     }
 

@@ -125,6 +125,18 @@ final class MatrixLight: LightOutput {
         self.discover = discover
     }
 
+    #if SETTINGS_SCREENSHOTS
+    func showSettingsScreenshotSample(_ manifest: FirmwareManifest) {
+        let device = MatrixDeviceInfo(path: "/dev/sample-matrix", serial: "")
+        devices = [device]
+        connectedDevice = device
+        statusText = "OK"
+        supportsPresets = true
+        reportedFirmware = MatrixFirmwareInfo(version: manifest.firmwareVersion,
+            protocolVersion: manifest.protocol, buildID: manifest.buildID, builtAt: manifest.builtAt)
+    }
+    #endif
+
     private func startMaintenance() {
         guard timer == nil else { return }
         let timer = DispatchSource.makeTimerSource(queue: queue)

@@ -363,6 +363,17 @@ enum MatrixTests {
 
     static func testFreshInstallDefaults() throws {
         let fresh = AppSettings()
+        precondition(fresh.notchGlowEnabled)
+        precondition(fresh.notchGlowSize == 1)
+        let legacy = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        precondition(legacy.notchGlowEnabled)
+        precondition(legacy.notchGlowSize == 1)
+        var noGlow = fresh
+        noGlow.notchGlowEnabled = false
+        noGlow.notchGlowSize = 1.35
+        let restoredGlow = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(noGlow))
+        precondition(!restoredGlow.notchGlowEnabled)
+        precondition(restoredGlow.notchGlowSize == 1.35)
         precondition(fresh.matrix.light.brightness == 0.09 && !fresh.matrix.light.enabled)
         for (state, icon, level) in [(MicState.unmuted, MatrixIcon.dot, 1.0),
                                     (.muted, .mutedMicrophone, 0.75), (.notInMeeting, .shield, 0.20)] {

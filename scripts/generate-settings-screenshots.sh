@@ -7,6 +7,7 @@ APP="build/Settings Screenshots.app"
 mkdir -p "$APP/Contents/MacOS" Resources/screenshots
 cp build/settings-window-tests "$APP/Contents/MacOS/TeamsMuteLight"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier com.eroper.TeamsMuteLight.SettingsScreenshots' "$APP/Contents/Info.plist"
 "$APP/Contents/MacOS/TeamsMuteLight" --screenshots --capture
 for tab in 0 1 2 3; do
   if [[ "$tab" == 0 && -f Resources/screenshots/general.png && "${1:-}" != "--include-general" ]]; then
@@ -21,3 +22,4 @@ for tab in 0 1 2 3; do
   cp "build/settings-dark-tab-$tab.png" "Resources/screenshots/$name.png"
 done
 cp build/settings-dark-color-popover.png Resources/screenshots/color-picker.png
+cp build/settings-dark-notch-glow.png Resources/screenshots/notch-glow.png

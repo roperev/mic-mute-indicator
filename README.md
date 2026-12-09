@@ -1,24 +1,30 @@
-# Teams Mute Light v4.0.0
+# Teams Mute Light v4.1.0
 
-A macOS menu-bar app that shows **Microsoft Teams mute state**, not just microphone activity, on USB lights, an 8x8 RGB matrix, or a Home Assistant light.
+A macOS menu-bar app that shows **Microsoft Teams mute state**, not just microphone activity, around your MacBook notch or on USB and network lights.
 
 - **Detection:** Teams' local API or the meeting mic button via macOS Accessibility.
 - **Outputs:** Waveshare ESP32-S3 Matrix, Kuando Busylight, BlinkStick, Home Assistant, webhook, and WLED. Enable any combination.
 - **Controls:** per-output colors/brightness, device selection, effects, launch at login, pause, and previews.
+- **MacBook notch glow:** Settings > General has a default-on toggle for a soft, feathered glow around the display notch: pulsing red while live and vivid green while muted, matching the menu-bar rhythm. The click-through overlay uses macOS's highest public window level to stay above applications and the menu bar, including full-screen Spaces. It stays hidden outside calls, while paused, locked or asleep, and on displays without a notch. It does not require screen-recording permission; Reduce Motion uses steady red.
+  The continuous Size slider controls both thickness and reach from 10% to 150%: a tiny glow beneath the center at 10%, a narrow glow across the central half of the notch at 50%, a wrapped notch with short tapered top-bezel wings at the default 100%, and a thicker halo with much longer wings at 150%. The glow grows along the notch contour with softly feathered endpoints. Above 85%, a much longer fade blends in along both ends.
 
 [Release notes](CHANGELOG.md) · [Matrix setup and protocol](MATRIX.md)
 
-[Download v4.0.0 for Apple Silicon](https://github.com/roperev/mic-mute-indicator/releases/download/v4.0.0/TeamsMuteLight-v4.0.0-macOS-arm64.zip) · [SHA-256 checksum](https://github.com/roperev/mic-mute-indicator/releases/download/v4.0.0/TeamsMuteLight-v4.0.0-macOS-arm64.zip.sha256)
+[Download the latest packaged release (v4.0.0, Apple Silicon)](https://github.com/roperev/mic-mute-indicator/releases/download/v4.0.0/TeamsMuteLight-v4.0.0-macOS-arm64.zip) · [SHA-256 checksum](https://github.com/roperev/mic-mute-indicator/releases/download/v4.0.0/TeamsMuteLight-v4.0.0-macOS-arm64.zip.sha256)
 
-**New in v4.0.0:** redesigned Settings and an app-contained firmware installer/restore workflow for Waveshare ESP32-S3-Matrix. Existing light settings are preserved.
+**New in v4.1.0:** the MacBook notch shows Teams mic status even if you have no external lights. To try the notch glow, [build v4.1.0 from source](#build-and-run). Existing settings are preserved, and MicMatrix firmware v4.0.3 does not need to be reflashed.
 
 ## Screenshots
 
-Current v4.0.0 Settings in dark appearance. General shows the running app with a connected matrix and successful Teams detection; the other panels use isolated sample settings. Device/status details depend on your connected hardware.
+![Notch glow at 100%: red for a live mic and vivid green for a muted mic](Resources/screenshots/notch-glow.png)
+
+The notch preview uses the app's glow renderer on an illustrated display edge. The red image shows the peak of the live pulse.
+
+v4.1.0 Settings in dark appearance, using sample settings. General shows a sample healthy setup: Teams is detected (not in a call), and the connected MicMatrix reports **v4.0.3 · Ready**.
 
 | General | Lights |
 |---|---|
-| ![General: status, Pause lights, firmware onboarding and centered About card](Resources/screenshots/general.png) | ![Lights: matrix-first configuration with three artwork and brightness cards](Resources/screenshots/lights.png) |
+| ![General: Teams status, default-on MacBook notch glow with Size slider, and ready matrix firmware](Resources/screenshots/general.png) | ![Lights: matrix-first configuration with three artwork and brightness cards](Resources/screenshots/lights.png) |
 
 | Effects | Advanced |
 |---|---|
@@ -31,7 +37,7 @@ Current v4.0.0 Settings in dark appearance. General shows the running app with a
 
 </details>
 
-Regenerate the sample panels on macOS with `bash scripts/generate-settings-screenshots.sh`. The captured General screenshot is preserved unless the script is run with `--include-general`; replace it with a fresh successful-state capture when the app changes. Generation does not read or change your saved settings or flash any device.
+Regenerate the dark-mode images on macOS with `bash scripts/generate-settings-screenshots.sh --include-general`. Without `--include-general`, the script preserves the existing General image. Generation uses isolated sample settings; it does not change your preferences or talk to Teams or connected lights.
 
 ## Install the app and set up a new matrix
 
@@ -75,7 +81,7 @@ Developer firmware preparation needs Arduino CLI and a Python build environment 
 
 Open **Settings...** from the status beacon in the menu bar.
 
-Check **General > About > Version** for **4.0.0 (build 6)** to confirm the updated app is running. Settings retains its original SwiftUI-managed appearance with a fixed 760 x 1030-point content area. The window is not resizable; tabs remain scrollable when their content exceeds the window.
+Check **General > About > Version** for **4.1.0 (build 7)** to confirm the updated app is running. Settings retains its original SwiftUI-managed appearance with a fixed 760 x 1030-point content area. The window is not resizable; tabs remain scrollable when their content exceeds the window.
 
 | State | Existing menu-bar symbol | Color |
 |---|---|---|
@@ -89,7 +95,7 @@ Menu-bar color follows actual detection, not temporary previews. Its 1.5-second 
 
 ### Settings
 
-- **General:** detected status, **Pause lights**, permission fixes, launch at login, matrix firmware installation/backups/restore, and project/version information with a GitHub link.
+- **General:** detected status, **Pause lights**, permission fixes, launch at login, the MacBook notch glow toggle and Size slider, matrix firmware installation/backups/restore, and project/version information with a GitHub link.
 - **Lights:** fixed order of Matrix, Kuando, BlinkStick, Home Assistant and Webhook/WLED. Matrix cards put Test beside each state title, with an Enabled switch, color mode and aligned brightness controls.
 - **Effects:** Solid/Pulse/Flash controls and Test for each state. This is the only Settings page with the call-start rainbow toggle, duration and manual Test; automatic playback remains on by default for new installs.
 - **Advanced:** detection mode, explained Teams microphone-button matching, an Update interval dropdown, and selectable diagnostics/event log.
@@ -114,7 +120,7 @@ Accessibility Update interval choices are 0.2, 0.3, 0.5, 1, 2 and 5 seconds (0.5
 
 The matrix supports independent RGB pixels, automatic upright orientation, a 16-choice visual gallery, and three adjacent status cards. Unavailable uses a fixed warning rather than an editable fourth card.
 
-**Fresh-install defaults (v4.0.0; unchanged from v2.0.1)**
+**Fresh-install matrix defaults (unchanged from v2.0.1)**
 
 Master brightness: **9.0%**, with a **1-10%** slider range. Matrix output remains opt-in.
 
@@ -207,7 +213,7 @@ Edit the label regexes in Advanced for other languages or changed Teams labels. 
 - For local matrix animation, install app v3.0.0 or newer before flashing MicMatrix v4 (`MATRIX 4 8 8 25 PRESET1`). Older app releases do not recognize that handshake. Existing MicMatrix v3 (`MATRIX 3 8 8 25`) remains supported through frame streaming; earlier protocols/ceilings require an upgrade. Use the packaged installer and default backup; see the [matrix guide](MATRIX.md#install-or-restore-from-the-app).
 - Shield selections display Adobe A; saved `shield` and `off` identifiers remain supported. Off is no longer in the chooser; Warning replaces it.
 - Unavailable overrides old Unavailable icon/color/level choices with a fixed warning. Lock/sleep blanking still applies.
-- App release **4.0.0**, Teams API protocol **2.0.0**, and matrix wire protocol **v4** (with v3 compatibility) are separate version numbers. Existing MicMatrix users do not need to reflash solely for the Settings changes.
+- App version **4.1.0**, MicMatrix firmware **4.0.3**, Teams API protocol **2.0.0**, and matrix wire protocol **v4** (with v3 compatibility) are separate version numbers. Existing MicMatrix users do not need to reflash for the notch glow.
 
 ```bash
 bash scripts/test-matrix.sh

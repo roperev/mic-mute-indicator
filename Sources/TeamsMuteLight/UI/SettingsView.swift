@@ -128,6 +128,20 @@ struct GeneralTab: View {
                 Toggle("Launch at login", isOn: $c.launchAtLogin)
             }
 
+            Section("MacBook notch") {
+                Toggle("Show microphone status around the notch", isOn: $c.settings.notchGlowEnabled)
+                HStack {
+                    Text("Size")
+                    Slider(value: $c.settings.notchGlowSize, in: NotchGlow.sizeRange)
+                        .accessibilityLabel("Notch glow size")
+                    Text(c.settings.notchGlowSize, format: .percent.precision(.fractionLength(0)))
+                        .monospacedDigit()
+                        .frame(width: 48, alignment: .trailing)
+                }
+                .disabled(!c.settings.notchGlowEnabled)
+                Caption("Soft pulsing red when live, vivid green when muted. Only appears on displays with a notch; hidden when idle or lights are paused.")
+            }
+
             FirmwareManagementView(manager: c.firmware, initiallyExpanded: expandFirmwareDetails)
 
             Section {

@@ -56,6 +56,14 @@ final class FirmwareManager: ObservableObject, FirmwareTerminationState {
     var selectedState: FirmwareDeviceState { states[selectedPath] ?? FirmwareDeviceState() }
     var original: (FirmwareBackup, URL)? { backups.first { $0.0.role == "original" } }
 
+    #if SETTINGS_SCREENSHOTS
+    func showSettingsScreenshotSample(_ matrix: MatrixLight) {
+        devices = matrix.devices
+        selectedPath = matrix.connectedDevice?.path ?? ""
+        observe(matrix)
+    }
+    #endif
+
     func start() {
         do {
             let (manifest, _, _) = try FirmwareManifest.load()

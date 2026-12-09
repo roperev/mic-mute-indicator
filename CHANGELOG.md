@@ -1,5 +1,13 @@
 # Release notes
 
+## v4.1.0 (build 7)
+
+- Added a default-on MacBook notch glow in General. It shows deep red, pulsing in sync with the menu-bar icon, while the mic is live, and steady vivid green while muted. Reduce Motion keeps live red steady.
+- Added a continuous, saved **Size** slider from **10% to 150%**, defaulting to **100%**. The glow grows from a small segment beneath the notch, around its corners and sides, then outward along the top edge. Above 85%, both ends fade out over a longer distance.
+- The click-through glow uses the display's notch geometry, stays above apps and the menu bar across Spaces, and hides outside calls, on non-notched displays, while paused, or when locked or asleep. It works with or without external lights.
+- Existing preferences are preserved. Bundled MicMatrix firmware remains **v4.0.3**, with no wire protocol changes or need to reflash.
+- Refreshed the dark-mode Settings gallery and added a preview of both notch colors.
+
 ## Firmware v4.0.3 and General cleanup
 
 - Replaced the selectable orientation-test tile with a red-and-cream pixel mushroom instead of the experimental Triforce; the gallery still has 16 choices.
